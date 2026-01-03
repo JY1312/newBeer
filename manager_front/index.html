@@ -1,0 +1,351 @@
+<!doctype html>
+<html lang="zh-CN">
+
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+  <title>麦落精酿 · 管理后台</title>
+  <link rel="stylesheet" href="styles.css">
+</head>
+
+<body>
+  <div class="bg"></div>
+  <main class="admin-app">
+    <header class="admin-topbar">
+      <div class="brand">
+        <span class="dot"></span>
+        <div>
+          <div class="brand-title">麦落精酿 · 管理后台</div>
+          <div class="brand-sub">菜单与标签 · 内部使用</div>
+        </div>
+      </div>
+      <div class="env-pill" id="envLabel">本地开发</div>
+    </header>
+
+    <nav class="tabs">
+      <button class="tab active" data-panel="drinks">饮品</button>
+      <button class="tab" data-panel="foods">餐食</button>
+      <button class="tab" data-panel="tags">标签</button>
+    </nav>
+
+    <section class="panel active" id="panel-drinks">
+      <div class="panel-head">
+        <h2>饮品管理</h2>
+        <p class="muted">维护酒单信息：名称、分类、酒精度与价格等。</p>
+      </div>
+
+      <section class="grid">
+        <form class="card form-card" id="drinkForm">
+          <div class="card-head">
+            <h3 id="drinkFormTitle">新增饮品</h3>
+          </div>
+
+          <div class="field-row">
+            <label>中文名称</label>
+            <input type="text" name="cn_name" required placeholder="如：西柚小麦 IPA">
+          </div>
+
+          <div class="field-row">
+            <label>英文名称</label>
+            <input type="text" name="en_name" placeholder="可选">
+          </div>
+
+          <div class="field-row two">
+            <div>
+              <label>分类</label>
+              <input type="text" name="category" placeholder="啤酒 / 特调 / 无酒精">
+            </div>
+            <div>
+              <label>酒精度（ABV %）</label>
+              <input type="number" step="0.1" min="0" max="100" name="abv" placeholder="如 5.2">
+            </div>
+          </div>
+
+          <div class="field-row two">
+            <div>
+              <label>价格</label>
+              <input type="number" step="0.5" min="0" name="price" required placeholder="如 48"
+                oninput="validity.valid||(value='');">
+            </div>
+            <div>
+              <label>库存状态</label>
+              <select name="is_in_stock">
+                <option value="true">有货</option>
+                <option value="false">售罄</option>
+              </select>
+            </div>
+          </div>
+
+          <input type="hidden" name="image_key" id="drinkImageKey">
+
+          <div class="field-row">
+            <label>上传图片（直传 OSS）</label>
+            <div class="upload-row">
+              <input type="file" id="drinkImageFile" accept="image/*">
+              <button type="button" class="ghost-button small" id="uploadDrinkImageBtn">上传图片</button>
+            </div>
+          </div>
+
+          <!-- Summary fields moved down -->
+
+          <div class="field-row three">
+            <div>
+              <label>甜度 0-5</label>
+              <input type="number" min="0" max="5" name="sweetness" placeholder="可选">
+            </div>
+            <div>
+              <label>酸度 0-5</label>
+              <input type="number" min="0" max="5" name="sourness" placeholder="可选">
+            </div>
+            <div>
+              <label>苦度 0-5</label>
+              <input type="number" min="0" max="5" name="bitterness" placeholder="可选">
+            </div>
+          </div>
+
+          <div class="field-row">
+            <label>销售标签</label>
+            <div class="tag-chips" id="drinkSalesTagChips">
+              <span class="tag-empty">请选择一条饮品后进行关联。</span>
+            </div>
+          </div>
+
+          <div class="field-row">
+            <label>商品标签</label>
+            <div class="tag-chips" id="drinkProductTagChips">
+              <span class="tag-empty">请选择一条饮品后进行关联。</span>
+            </div>
+          </div>
+
+          <div class="field-row">
+            <label>简介文案</label>
+            <textarea name="summary" rows="6" placeholder="对客人展示的简短介绍"></textarea>
+          </div>
+
+          <div class="field-row">
+            <label>内部备注</label>
+            <textarea name="hidden_summary" rows="6" placeholder="仅员工可见的备注，如配方、注意事项"></textarea>
+          </div>
+
+          <div class="form-actions">
+            <button type="submit" class="primary-button" id="saveDrinkBtn">保存</button>
+            <button type="button" class="ghost-button danger" id="deleteDrinkBtn" disabled>删除当前</button>
+          </div>
+        </form>
+
+        <section class="card list-card">
+          <div class="card-head">
+            <h3>饮品列表</h3>
+            <div class="list-actions">
+              <input type="search" id="drinkSearch" placeholder="按名称搜索">
+              <button type="button" class="primary-button small" id="resetDrinkForm">新建饮品</button>
+              <button type="button" class="ghost-button small" id="refreshDrinks">刷新</button>
+            </div>
+          </div>
+          <div class="table-wrapper">
+            <table class="data-table" id="drinkTable">
+              <thead>
+                <tr>
+                  <th>名称</th>
+                  <th>分类</th>
+                  <th>ABV</th>
+                  <th>价格</th>
+                </tr>
+              </thead>
+              <tbody>
+                <tr class="placeholder-row">
+                  <td colspan="4">暂无数据，点击右上角「刷新」或在左侧新增一条。</td>
+                </tr>
+              </tbody>
+            </table>
+          </div>
+        </section>
+      </section>
+    </section>
+
+    <section class="panel" id="panel-foods">
+      <div class="panel-head">
+        <h2>餐食管理</h2>
+        <p class="muted">维护小食、主食、甜品等菜单。</p>
+      </div>
+
+      <section class="grid">
+        <form class="card form-card" id="foodForm">
+          <div class="card-head">
+            <h3 id="foodFormTitle">新增餐食</h3>
+          </div>
+
+          <div class="field-row">
+            <label>中文名称</label>
+            <input type="text" name="cn_name" required placeholder="如：松露薯条">
+          </div>
+
+          <div class="field-row">
+            <label>英文名称</label>
+            <input type="text" name="en_name" placeholder="可选">
+          </div>
+
+          <div class="field-row two">
+            <div>
+              <label>分类</label>
+              <input type="text" name="category" placeholder="小食 / 主食 / 甜品">
+            </div>
+            <div>
+              <label>价格</label>
+              <input type="number" step="0.5" min="0" name="price" required placeholder="如 32"
+                oninput="validity.valid||(value='');">
+            </div>
+          </div>
+
+          <div class="field-row">
+            <label>库存状态</label>
+            <select name="is_in_stock">
+              <option value="true">有货</option>
+              <option value="false">售罄</option>
+            </select>
+          </div>
+
+          <!-- Summary fields moved down -->
+
+          <!-- Flavor fields removed for Food -->
+
+          <input type="hidden" name="image_key" id="foodImageKey">
+
+          <div class="field-row">
+            <label>上传图片（直传 OSS）</label>
+            <div class="upload-row">
+              <input type="file" id="foodImageFile" accept="image/*">
+              <button type="button" class="ghost-button small" id="uploadFoodImageBtn">上传图片</button>
+            </div>
+          </div>
+
+          <div class="field-row">
+            <label>销售标签</label>
+            <div class="tag-chips" id="foodSalesTagChips">
+              <span class="tag-empty">请选择一条餐食后进行关联。</span>
+            </div>
+          </div>
+
+          <div class="field-row">
+            <label>商品标签</label>
+            <div class="tag-chips" id="foodProductTagChips">
+              <span class="tag-empty">请选择一条餐食后进行关联。</span>
+            </div>
+          </div>
+
+          <div class="field-row">
+            <label>简介文案</label>
+            <textarea name="summary" rows="6" placeholder="对客人展示的简短介绍"></textarea>
+          </div>
+
+          <div class="field-row">
+            <label>内部备注</label>
+            <textarea name="hidden_summary" rows="6" placeholder="仅员工可见的备注，如注意事项"></textarea>
+          </div>
+
+          <div class="form-actions">
+            <button type="submit" class="primary-button" id="saveFoodBtn">保存</button>
+            <button type="button" class="ghost-button danger" id="deleteFoodBtn" disabled>删除当前</button>
+          </div>
+        </form>
+
+        <section class="card list-card">
+          <div class="card-head">
+            <h3>餐食列表</h3>
+            <div class="list-actions">
+              <input type="search" id="foodSearch" placeholder="按名称搜索">
+              <button type="button" class="primary-button small" id="resetFoodForm">新建餐食</button>
+              <button type="button" class="ghost-button small" id="refreshFoods">刷新</button>
+            </div>
+          </div>
+          <div class="table-wrapper">
+            <table class="data-table" id="foodTable">
+              <thead>
+                <tr>
+                  <th>ID</th>
+                  <th>名称</th>
+                  <th>分类</th>
+                  <th>价格</th>
+                </tr>
+              </thead>
+              <tbody>
+                <tr class="placeholder-row">
+                  <td colspan="4">暂无数据，点击右上角「刷新」或在左侧新增一条。</td>
+                </tr>
+              </tbody>
+            </table>
+          </div>
+        </section>
+      </section>
+    </section>
+
+    <section class="panel" id="panel-tags">
+      <div class="panel-head">
+        <h2>标签管理</h2>
+        <p class="muted">维护销售标签与商品标签，方便在菜单中复用。</p>
+      </div>
+
+      <section class="grid">
+        <section class="card form-card">
+          <div class="card-head">
+            <h3>创建销售标签</h3>
+          </div>
+
+          <form id="salesTagForm">
+            <div class="field-row">
+              <label>中文名称</label>
+              <input type="text" name="label_cn" required placeholder="如：热销 / 上新 / 经典">
+            </div>
+            <div class="field-row">
+              <label>英文名称（可选）</label>
+              <input type="text" name="label_en" placeholder="可选，如：Hot / New / Classic">
+            </div>
+            <div class="form-actions">
+              <button type="submit" class="primary-button">保存销售标签</button>
+            </div>
+          </form>
+
+          <div class="divider"></div>
+
+          <div class="card-head">
+            <h3>创建商品标签</h3>
+          </div>
+
+          <form id="productTagForm">
+            <div class="field-row">
+              <label>中文名称</label>
+              <input type="text" name="label_cn" required placeholder="如：果味 / 微辣">
+            </div>
+            <div class="field-row">
+              <label>英文名称（可选）</label>
+              <input type="text" name="label_en" placeholder="可选，如：Fruity / Spicy">
+            </div>
+            <div class="form-actions">
+              <button type="submit" class="primary-button">保存商品标签</button>
+            </div>
+          </form>
+        </section>
+
+        <section class="card list-card">
+          <div class="card-head">
+            <h3>已有标签</h3>
+          </div>
+          <div class="tag-list-wrapper">
+            <div class="tag-list-block">
+              <h4>销售标签</h4>
+              <div class="tag-chips" id="salesTagList"></div>
+            </div>
+            <div class="tag-list-block">
+              <h4>商品标签</h4>
+              <div class="tag-chips" id="productTagList"></div>
+            </div>
+          </div>
+        </section>
+      </section>
+    </section>
+  </main>
+
+  <script src="app.js" defer></script>
+</body>
+
+</html>

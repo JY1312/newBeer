@@ -1,0 +1,54 @@
+## OS-specific
+.DS_Store
+
+## Python bytecode / cache
+__pycache__/
+*.py[cod]
+*$py.class
+
+## Virtual environments
+.venv/
+venv/
+env/
+ENV/
+env.bak/
+venv.bak/
+
+## Environment / local config
+.env
+.env.*
+*.local
+
+## Logs
+*.log
+
+## Databases
+*.sqlite3
+*.db
+
+## Node / frontend
+node_modules/
+dist/
+build/
+.cache/
+.next/
+.nuxt/
+.parcel-cache/
+*.tsbuildinfo
+
+## Editor / IDE
+.vscode/
+.idea/
+*.swp
+*.swo
+*.iml
+
+## Backup / temporary files
+*.bak
+*.tmp
+*.temp
+*.orig
+*.old
+
+## Local note files with secrets
+1763619372966.txt

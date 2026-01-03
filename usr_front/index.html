@@ -1,0 +1,303 @@
+<!doctype html>
+<html lang="zh-CN">
+
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+  <title>麦落精酿 - Mellow Brew</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link
+    href="https://fonts.googleapis.com/css2?family=ZCOOL+KuaiLe&family=Shrikhand&family=Space+Grotesk:wght@300;500;700&family=Noto+Sans+SC:wght@400;700;900&display=swap"
+    rel="stylesheet">
+  <link rel="stylesheet" href="styles.css">
+</head>
+
+<body>
+  <main class="app">
+    <!-- Centered Logo -->
+    <!-- Page: Menu (Home) -->
+    <section id="page-menu" class="page active">
+      <!-- Header Row -->
+      <header class="header-row">
+        <img src="../resource/mlogo2.png" alt="Logo" class="logo-square">
+        <img src="../resource/menulogo.png" alt="Mellow Brew" class="logo-banner">
+      </header>
+
+      <!-- Level 1: Category Tabs -->
+      <section class="category-tabs" id="sectionFilters">
+        <div class="tab-btn active" onclick="switchSection('drinks')">饮品 DRINKS</div>
+        <div class="tab-btn" onclick="switchSection('foods')">餐食 FOOD</div>
+      </section>
+
+      <!-- Level 2: Tags -->
+      <section class="filters-container sub">
+        <div class="filters-scroll" id="categoryFilters"></div>
+      </section>
+
+      <!-- Skeleton Loader (Visible initially) -->
+      <section class="product-masonry" id="skeletonStream">
+        <div class="skeleton-card"></div>
+        <div class="skeleton-card"></div>
+        <div class="skeleton-card"></div>
+        <div class="skeleton-card"></div>
+        <div class="skeleton-card"></div>
+        <div class="skeleton-card"></div>
+      </section>
+
+      <!-- Real Product Stream (Hidden initially) -->
+      <section class="product-masonry hidden" id="productStream"></section>
+    </section>
+
+    <!-- Page: Bar AI -->
+    <section id="page-ai" class="page hidden">
+      <!-- AI Header -->
+      <header class="chat-header">
+        <span class="chat-title">麦落 AI</span>
+        <button class="clear-chat-btn" onclick="clearChat()">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+            <polyline points="3 6 5 6 21 6"></polyline>
+            <path d="M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6m3 0V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2"></path>
+          </svg>
+        </button>
+      </header>
+
+      <div class="chat-container">
+        <!-- Intro -->
+        <div class="message ai">
+          <img src="../resource/logo_ai.png" alt="AI" class="ai-avatar">
+          <div class="bubble">
+            嘿！我是麦落 AI。🤖<br>今晚想喝点什么？
+          </div>
+        </div>
+
+        <!-- User Query -->
+        <div class="message user">
+          <div class="bubble">
+            来点果味重但是劲儿大的。🍹
+          </div>
+        </div>
+
+        <!-- AI Response -->
+        <div class="message ai">
+          <img src="../resource/logo_ai.png" alt="AI" class="ai-avatar">
+          <div class="bubble">
+            推荐你试试 <strong>霓虹迷雾 IPA</strong>。酒精度 6.5%，热带水果香气炸裂。💥<br><br>要我帮你加到订单里吗？
+          </div>
+        </div>
+
+        <!-- User Reply -->
+        <div class="message user">
+          <div class="bubble">
+            听起来不错。
+          </div>
+        </div>
+
+        <!-- AI Confirmation -->
+        <div class="message ai">
+          <img src="../resource/logo_ai.png" alt="AI" class="ai-avatar">
+          <div class="bubble">
+            好眼光！🍺<br>已加入清单。还需要别的吗？
+          </div>
+        </div>
+
+        <!-- Spacer for bottom nav/input -->
+        <div style="height: 80px;"></div>
+      </div>
+
+      <!-- Chat Input -->
+      <div class="chat-input-area">
+        <input type="text" class="chat-input" placeholder="问问麦落 AI...">
+        <button class="send-btn">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+            <line x1="22" y1="2" x2="11" y2="13"></line>
+            <polygon points="22 2 15 22 11 13 2 9 22 2"></polygon>
+          </svg>
+        </button>
+      </div>
+    </section>
+
+    <!-- Page: Play (Game Hub) -->
+    <section id="page-play" class="page hidden">
+      <div class="play-hero-container">
+        <img src="../resource/main.png" alt="Play" class="play-hero-img">
+      </div>
+
+      <div class="game-grid">
+        <!-- Game 1: Quiz -->
+        <div class="game-card" onclick="playGame('quiz')" style="--neon: #FF00FF;">
+          <div class="game-icon-large">🍺</div>
+          <div class="game-info">
+            <span class="game-title-cn">酒神挑战</span>
+            <span class="game-title-en">BEER QUIZ</span>
+          </div>
+          <div class="game-action-icon">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+              <line x1="5" y1="12" x2="19" y2="12"></line>
+              <polyline points="12 5 19 12 12 19"></polyline>
+            </svg>
+          </div>
+        </div>
+
+        <!-- Game 2: Who Pays -->
+        <div class="game-card" onclick="playGame('whopays')" style="--neon: #00FF00;">
+          <div class="game-icon-large">💸</div>
+          <div class="game-info">
+            <span class="game-title-cn">谁是冤大头</span>
+            <span class="game-title-en">WHO PAYS</span>
+          </div>
+          <div class="game-action-icon">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+              <line x1="5" y1="12" x2="19" y2="12"></line>
+              <polyline points="12 5 19 12 12 19"></polyline>
+            </svg>
+          </div>
+        </div>
+
+        <!-- Game 3: Fortune -->
+        <div class="game-card" onclick="playGame('fortune')" style="--neon: #9D00FF;">
+          <div class="game-icon-large">🔮</div>
+          <div class="game-info">
+            <span class="game-title-cn">微醺运势</span>
+            <span class="game-title-en">FORTUNE</span>
+          </div>
+          <div class="game-action-icon">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+              <line x1="5" y1="12" x2="19" y2="12"></line>
+              <polyline points="12 5 19 12 12 19"></polyline>
+            </svg>
+          </div>
+        </div>
+
+        <!-- Game 4: Photo Wall -->
+        <div class="game-card" onclick="playGame('photos')" style="--neon: #00FFFF;">
+          <div class="game-icon-large">📸</div>
+          <div class="game-info">
+            <span class="game-title-cn">照片墙</span>
+            <span class="game-title-en">MOMENTS</span>
+          </div>
+          <div class="game-action-icon">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+              <line x1="5" y1="12" x2="19" y2="12"></line>
+              <polyline points="12 5 19 12 12 19"></polyline>
+            </svg>
+          </div>
+        </div>
+
+        <!-- Game 5: Truth or Dare -->
+        <div class="game-card" onclick="playGame('truth')" style="--neon: #FF5500;">
+          <div class="game-icon-large">🔥</div>
+          <div class="game-info">
+            <span class="game-title-cn">真心话大冒险</span>
+            <span class="game-title-en">TRUTH / DARE</span>
+          </div>
+          <div class="game-action-icon">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+              <line x1="5" y1="12" x2="19" y2="12"></line>
+              <polyline points="12 5 19 12 12 19"></polyline>
+            </svg>
+          </div>
+        </div>
+
+        <!-- Game 6: Riddles -->
+        <div class="game-card" onclick="playGame('riddles')" style="--neon: #FFFF00;">
+          <div class="game-icon-large">🧩</div>
+          <div class="game-info">
+            <span class="game-title-cn">酒桌猜谜</span>
+            <span class="game-title-en">RIDDLES</span>
+          </div>
+          <div class="game-action-icon">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+              <line x1="5" y1="12" x2="19" y2="12"></line>
+              <polyline points="12 5 19 12 12 19"></polyline>
+            </svg>
+          </div>
+        </div>
+      </div>
+
+      <!-- Spacer for bottom nav -->
+      <div style="height: 80px;"></div>
+    </section>
+
+    <!-- Bottom Navigation -->
+    <nav class="bottom-nav">
+      <div class="nav-item active" onclick="switchPage('page-menu')">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+          <path d="M3 9l9-7 9 7v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"></path>
+          <polyline points="9 22 9 12 15 12 15 22"></polyline>
+        </svg>
+        <span>菜单</span>
+      </div>
+      <div class="nav-item" onclick="switchPage('page-ai')">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+          <path
+            d="M21 11.5a8.38 8.38 0 0 1-.9 3.8 8.5 8.5 0 0 1-7.6 4.7 8.38 8.38 0 0 1-3.8-.9L3 21l1.9-5.7a8.38 8.38 0 0 1-.9-3.8 8.5 8.5 0 0 1 4.7-7.6 8.38 8.38 0 0 1 3.8-.9h.5a8.48 8.48 0 0 1 8 8v.5z">
+          </path>
+        </svg>
+        <span>AI</span>
+      </div>
+      <div class="nav-item" onclick="switchPage('page-play')">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+          <circle cx="12" cy="12" r="10"></circle>
+          <polygon points="10 8 16 12 10 16 10 8"></polygon>
+        </svg>
+        <span>玩一把</span>
+      </div>
+    </nav>
+  </main>
+
+  <div class="detail-overlay" id="detailOverlay"></div>
+  <div class="detail-sheet" id="detailSheet">
+    <button class="sheet-close-fab" id="closeSheet" aria-label="关闭">
+      <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3">
+        <line x1="18" y1="6" x2="6" y2="18"></line>
+        <line x1="6" y1="6" x2="18" y2="18"></line>
+      </svg>
+    </button>
+
+    <div class="sheet-content">
+      <div class="sheet-header">
+        <div class="title-row">
+          <h2 class="sheet-title" id="detailName"></h2>
+          <div id="detailTitleTag"></div> <!-- Tag next to title -->
+        </div>
+        <div class="price-sticker" id="detailPrice"></div>
+      </div>
+
+      <div class="sheet-body-scroll">
+        <!-- Split Layout: Specs (Left) + Radar (Right) -->
+        <div class="detail-split-row">
+          <div class="specs-column">
+            <div class="spec-block">
+              <span class="spec-label">风格 STYLE</span>
+              <span class="spec-value-badge" id="detailPairing">IPA</span>
+            </div>
+            <div class="spec-block">
+              <span class="spec-label">酒精度 ABV</span>
+              <span class="spec-value-badge abv" id="detailAbv">6.5%</span>
+            </div>
+          </div>
+
+          <div class="radar-column">
+            <div class="radar-chart" id="radarChart">
+              <!-- Injected by JS -->
+            </div>
+          </div>
+        </div>
+
+        <p class="detail-desc" id="detailDesc"></p>
+
+        <!-- Product Image (Added) -->
+        <img id="detailImg" class="detail-img" src="" alt="Product Image">
+      </div>
+
+      <div class="sheet-footer">
+        <button class="mega-btn" id="ctaButton">加入酒单</button>
+      </div>
+    </div>
+  </div>
+
+  <script src="app.js" defer></script>
+</body>
+
+</html>

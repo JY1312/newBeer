@@ -1,0 +1,17 @@
+bucket域名: brew0224.oss-cn-beijing.aliyuncs.com
+
+AccessKey: <在本地 .env 里配置，不要写到仓库>
+
+AccessKey Secret: <在本地 .env 里配置，不要写到仓库>
+
+上传目录: brew_images
+
+
+图片上传实现方案：
+后端返回上传凭证，前端直传 oss，上传成功后给objectkey 存到数据库的 image_key字段。
+
+读取方案：
+后端生成签名 URL，返回前端
+
+上传图片写到
+brew_images/menu_items这个路径下
