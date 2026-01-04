@@ -176,3 +176,17 @@ class MenuPayload(ORMBase):
     food_sales_tags: List[FoodSalesTagLink]
     drink_product_tags: List[DrinkProductTagLink]
     food_product_tags: List[FoodProductTagLink]
+
+
+class ChatMessage(ORMBase):
+    role: str
+    content: str
+
+
+class ChatRequest(ORMBase):
+    messages: List[ChatMessage]
+
+
+class ChatResponse(ORMBase):
+    reply: str
+    session_id: str

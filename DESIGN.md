@@ -139,6 +139,7 @@ CREATE TABLE food_product_tags (
     - 数据库：`DB_URL`（JDBC 风格）、`DB_USERNAME`、`DB_PASSWORD` → 自动拼出 `mysql+pymysql://...`。
     - OSS：`OSS_BUCKET`、`OSS_ENDPOINT`、`OSS_HOST`、`OSS_ACCESS_KEY_ID`、`OSS_ACCESS_KEY_SECRET`。
   - 数据访问：`backend/models.py`（ORM）、`backend/db.py`（Session 管理）。
+  - AI 对话：`backend/ai_service.py`（DashScope 调用）、`backend/session_store.py`（用户会话映射，内存 + TTL + LRU 上限 2000）。
 - 前端：
   - 用户端菜单：`usr_front/`
     - 纯静态 `index.html + styles.css + app.js`，浏览器直接请求后端 API。
@@ -173,6 +174,22 @@ CREATE TABLE food_product_tags (
     }
     ```
   - 用户端菜单用这个接口一次性获取所有数据并在前端组装。
+
+### AI 多轮对话
+
+- `POST /chat`
+  - 请求头：`X-Session-Id`
+  - 请求体：
+    ```jsonc
+    { "messages": [{ "role": "user", "content": "..." }] }
+    ```
+  - 返回：
+    ```jsonc
+    { "reply": "...", "session_id": "dashscope_session_id" }
+    ```
+  - 说明：
+    - 使用 DashScope Application 会话；服务端会存 `user_session_id -> llm_session_id` 映射。
+    - 如果 DashScope 返回新的 `session_id`，服务端会自动更新映射。
 
 ### 标签与菜单 CRUD
 

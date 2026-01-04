@@ -1,11 +1,13 @@
 from typing import List, Optional
 
-from fastapi import Depends, FastAPI, HTTPException, Query, status
+from fastapi import Depends, FastAPI, Header, HTTPException, Query, status
 from fastapi.middleware.cors import CORSMiddleware
 from sqlalchemy.orm import Session
 
 from . import models, schemas, oss_utils
+from .ai_service import call_ai
 from .db import get_db
+from .session_store import session_store
 
 
 app = FastAPI(title="BrewBar Admin API")
@@ -32,6 +34,50 @@ app.add_middleware(
 @app.get("/health", summary="健康检查")
 def health():
     return {"status": "ok"}
+
+
+@app.post("/chat", response_model=schemas.ChatResponse, summary="AI 多轮对话")
+def chat(
+    payload: schemas.ChatRequest,
+    x_session_id: str = Header(None, alias="X-Session-Id"),
+):
+    if not x_session_id:
+        raise HTTPException(
+            status_code=status.HTTP_400_BAD_REQUEST,
+            detail="缺少 X-Session-Id",
+        )
+
+    if not payload.messages:
+        raise HTTPException(
+            status_code=status.HTTP_400_BAD_REQUEST,
+            detail="messages 不能为空",
+        )
+
+    prompt = payload.messages[-1].content.strip()
+    if not prompt:
+        raise HTTPException(
+            status_code=status.HTTP_400_BAD_REQUEST,
+            detail="message content 不能为空",
+        )
+
+    session_data = session_store.get_or_create(x_session_id)
+    try:
+        reply, new_session_id = call_ai(prompt, session_data.llm_session_id)
+    except ValueError as exc:
+        raise HTTPException(
+            status_code=status.HTTP_500_INTERNAL_SERVER_ERROR,
+            detail=str(exc),
+        ) from exc
+    except RuntimeError as exc:
+        raise HTTPException(
+            status_code=status.HTTP_502_BAD_GATEWAY,
+            detail=str(exc),
+        ) from exc
+
+    if new_session_id != session_data.llm_session_id:
+        session_store.set_llm_session_id(x_session_id, new_session_id)
+
+    return schemas.ChatResponse(reply=reply, session_id=new_session_id)
 
 
 # ---- 销售标签 ----
